@@ -1,7 +1,7 @@
-<VI_Package_Builder_Settings Version="2020.1" Created_Date="2022-02-08 23:25:17" Modified_Date="2026-10-01 23:38:52" Creator="Patrick Irvin" Comments="" ID="7018ee297429e0bb3155779c0ba5f318">
+<VI_Package_Builder_Settings Version="2020.1" Created_Date="2022-02-08 23:25:17" Modified_Date="2026-12-15 00:02:10" Creator="Patrick Irvin" Comments="" ID="2c16317704ab93a10565de50e0e862b9">
   <Library_General_Settings>
     <Package_File_Name>levylab_lib_ppms_instrument</Package_File_Name>
-    <Library_Version>1.12.4.36</Library_Version>
+    <Library_Version>1.13.0.37</Library_Version>
     <Auto_Increment_Version>false</Auto_Increment_Version>
     <Library_Source_Folder>..\lvsrc</Library_Source_Folder>
     <Library_Output_Folder>..\builds\Package</Library_Output_Folder>
@@ -17,8 +17,8 @@
   </Library_General_Settings>
   <Advanced_Settings>
     <Package_Dependencies>
-      <Additional_External_Dependencies>levylab_lib_instrument_type &gt;=1.2.2.14</Additional_External_Dependencies>
-      <Additional_External_Dependencies>levylab_lib_levylab_instruments &gt;=1.15.13.55</Additional_External_Dependencies>
+      <Additional_External_Dependencies>levylab_lib_instrument_type &gt;=1.2.3.15</Additional_External_Dependencies>
+      <Additional_External_Dependencies>levylab_lib_levylab_instruments &gt;=1.15.15.58</Additional_External_Dependencies>
     </Package_Dependencies>
     <Custom_Action_VIs>
       <Pre-Build_VI/>
@@ -37,9 +37,26 @@
       <Copyright/>
       <Packager/>
       <URL>https://github.com/levylabpitt/PPMS-Monitor-and-Control</URL>
-      <Release_Notes>- Built with the Logger.Error release that fixes levylabpitt/Logger.Error #1 (the logger's CPU use grew with uptime).
+      <Release_Notes>### 1.13.0
 
-*from build 1.12.2.33 allows installation on 64-bit LabVIEW, however you cannot communicate directly to MultiVu from 64-bit LabVIEW.</Release_Notes>
+Built with Instrument Framework 1.15.15, RemoteControl.ZMQ 1.5.6, JSON-RPC 1.3.2 and labview-zmq 3.7.2. 1.12.4 was built with Instrument Framework 1.15.13, RemoteControl.ZMQ 1.3.7 and JSON-RPC 1.2.6.
+
+**Compatibility (scripts that send commands to PPMS):**
+- **Errors are now sent as JSON-RPC errors.** Before, an unsupported or failed command (for example error 4001 "command not supported") got an empty result with no error. Python clients now get an `error` member instead of `None`, and LabVIEW clients get the error on error out with its original code. Check scripts that relied on the empty result.
+- A reply to a command that returns nothing now includes `"result": null`, as JSON-RPC 2.0 requires.
+
+Fixes
+- A request that is not valid JSON gets a "Parse error" reply (-32700), and a request without a `method` gets "Invalid Request" (-32600). PPMS keeps answering the requests that follow. Before, a request that was not valid JSON got no reply, and PPMS stopped answering every command until it was restarted.
+- No more LabVIEW crashes ("ZeroMQ Abort", then error 1097) when a client retries while PPMS is down or restarting.
+- A request that gets no reply returns error 123 (timeout) instead of an empty reply with no error.
+- PPMS exits cleanly when closed. Fixed a hang in `zmq_ctx_destroy` after a timeout, error 5559 ("ZMQ context owner did not start"), and an error 4 dialog on close when ZMQ diagnostic logging is on.
+- LabVIEW programs that use the PPMS API no longer leak a connection when they call Open on an instrument that is already open (Instrument-Framework#201). Repeated Opens could crash LabVIEW after about 160 sockets.
+- No longer needs the Visual C++ 2010 redistributable.
+- `getTemperature` now defaults to channel -1 (Instrument Type 1.2.3). PPMS has one temperature reading and ignores the channel, so nothing changes.
+
+Known issues
+- Rarely, PPMS cannot quit and LabVIEW shows "Resetting VI" (RemoteControl.ZMQ#3). End it from Task Manager.
+- Since 1.12.2.33 the package installs on 64-bit LabVIEW, but 64-bit LabVIEW cannot talk to MultiVu directly. The PPMS application is built as 32-bit.</Release_Notes>
     </Description>
     <Destinations>
       <Toolkit_VIs>
@@ -403,7 +420,7 @@
         <Path>..\lvsrc\PPMS\Select PPMS Class.vi</Path>
         <VI_Title/>
       </Items_Data>
-      <GUID>73F29CF292C2EC9F2ADFE3FB6161367B</GUID>
+      <GUID>F03FEBB85A0FB5A18B7AE39D2C0A2FF5</GUID>
     </Functions_Palette_Data>
   </Library_Palette_Definition>
 </VI_Package_Builder_Settings>
